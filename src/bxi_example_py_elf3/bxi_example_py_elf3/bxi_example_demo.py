@@ -203,7 +203,7 @@ class BxiExample(Node):
         self.imu_startup_timeout_sec = float(
             self.get_parameter("/imu_startup_timeout_sec").value
         )
-        self.declare_parameter("/imu_runtime_timeout_sec", 0.1)
+        self.declare_parameter("/imu_runtime_timeout_sec", 1.0)
         self.imu_runtime_timeout_sec = float(
             self.get_parameter("/imu_runtime_timeout_sec").value
         )
