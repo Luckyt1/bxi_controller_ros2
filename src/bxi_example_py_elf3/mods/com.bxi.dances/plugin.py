@@ -19,7 +19,7 @@ from .state import DancePolicy, DanceState
 
 MOTIONS = {
     "dance_part_3": ("face3.npz", "face3_17k.onnx", DanceMotionPolicyGravityIsaaclabV3),
-    "dance_part_5": ("face4.npz", "face4_4k.onnx", DanceMotionPolicyGravityIsaaclabV3),
+    "dance_part_5": ("face4.npz", "face4_16k.onnx", DanceMotionPolicyGravityIsaaclabV3),
     "dance_part_6": ("jixiewu.npz", "jixiewu2.onnx", DanceMotionPolicyGravityIsaaclabV2),
     "dance_part_7": ("lichenxi.npz", "lichenxi3.onnx", DanceMotionPolicyGravityIsaaclabV2),
 }
