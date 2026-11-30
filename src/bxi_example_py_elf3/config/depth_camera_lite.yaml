@@ -1,0 +1,15 @@
+# Match bxi_elf3_ws_lite's D435i depth input before Mod-local NS inpainting.
+# Color capture follows the camera driver's configuration for existing video users.
+/depth_camera_manager:
+  ros__parameters:
+    enable_depth: true
+    depth_module.depth_profile: "848x480x30"
+    depth_module.rectification.enable: false
+    align_depth.enable: false
+    realsense.preserve_device_settings: true
+    decimation_filter.enable: false
+    threshold_filter.enable: false
+    spatial_filter.enable: false
+    temporal_filter.enable: false
+    hole_filling_filter.enable: false
+    second_hole_filling_filter.enable: false

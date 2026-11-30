@@ -23,6 +23,7 @@ class ZeroTorqueState(RobotControlState, EntryFrameProvider, RunningFrameProvide
             frame.kd.fill(0.0)
             self._motor_frame_buffer = frame
         np.copyto(frame.qpos, ctx.robot_joints.position, casting="same_kind")
+        np.nan_to_num(frame.qpos, copy=False, nan=0.0, posinf=0.0, neginf=0.0)
         return frame
 
     def get_entry_frame(self, ctx: RobotControlContext) -> MotorFrame:

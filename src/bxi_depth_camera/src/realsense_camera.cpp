@@ -524,6 +524,11 @@ private:
 
     void configure_device(const rs2::device &device)
     {
+        if (config_.realsense_preserve_device_settings) {
+            RCLCPP_INFO(node_.get_logger(),
+                        "RealSense %s preserving device settings; depth frame queue=1 when supported",
+                        descriptor_.serial.c_str());
+        }
         for (auto sensor : device.query_sensors()) {
             try {
                 const bool is_color = sensor_has_stream(sensor, RS2_STREAM_COLOR);
@@ -531,6 +536,12 @@ private:
                 const std::string scope =
                     is_color ? "color" : (is_depth ? "depth" : "sensor");
                 log_supported_options(sensor, scope);
+                if (config_.realsense_preserve_device_settings) {
+                    if (is_depth && sensor.supports(RS2_OPTION_FRAMES_QUEUE_SIZE)) {
+                        sensor.set_option(RS2_OPTION_FRAMES_QUEUE_SIZE, 1.0F);
+                    }
+                    continue;
+                }
                 if (sensor.supports(RS2_OPTION_EMITTER_ENABLED)) {
                     sensor.set_option(RS2_OPTION_EMITTER_ENABLED, 1.0F);
                 }
@@ -950,9 +961,10 @@ private:
                 const auto intrinsics = color.get_profile()
                                             .as<rs2::video_stream_profile>()
                                             .get_intrinsics();
+                const auto millimetres = depth_millimetres(depth);
                 publish_calibrated_image(
-                    depth.get_data(), depth.get_width(), depth.get_height(),
-                    static_cast<std::size_t>(depth.get_stride_in_bytes()),
+                    millimetres.data, millimetres.cols, millimetres.rows,
+                    millimetres.step,
                     CV_16UC1, "16UC1", color_frame_id(), stamp,
                     pub_aligned_depth_, pub_aligned_depth_info_,
                     calibration_from(intrinsics), config_.rectify_color, true);
@@ -973,9 +985,10 @@ private:
                     color.get_data(), color.get_width(), color.get_height(),
                     static_cast<std::size_t>(color.get_stride_in_bytes()),
                     CV_8UC3, "bgr8", color_frame_id(), stamp);
+                const auto millimetres = depth_millimetres(depth);
                 message.depth = make_image(
-                    depth.get_data(), depth.get_width(), depth.get_height(),
-                    static_cast<std::size_t>(depth.get_stride_in_bytes()),
+                    millimetres.data, millimetres.cols, millimetres.rows,
+                    millimetres.step,
                     CV_16UC1, "16UC1", color_frame_id(), stamp);
                 message.rgb_camera_info = make_camera_info(
                     color.get_width(), color.get_height(), color_frame_id(),
@@ -992,6 +1005,14 @@ private:
                 create_pointcloud(processed, frameset, stamp);
             });
         }
+    }
+
+    static cv::Mat depth_millimetres(const rs2::depth_frame &frame)
+    {
+        const cv::Mat raw(frame.get_height(), frame.get_width(), CV_16UC1,
+                          const_cast<void *>(frame.get_data()),
+                          static_cast<std::size_t>(frame.get_stride_in_bytes()));
+        return bxi_depth_camera::depth_millimetres(raw, frame.get_units());
     }
 
     void publish_depth(const rs2::depth_frame &frame, const rclcpp::Time &stamp,
@@ -1013,9 +1034,10 @@ private:
             (info_publisher && info_publisher->get_subscription_count() > 0)) {
             calibration = calibration_from(profile.get_intrinsics());
         }
+        const auto millimetres = depth_millimetres(frame);
         publish_calibrated_image(
-            frame.get_data(), frame.get_width(), frame.get_height(),
-            static_cast<std::size_t>(frame.get_stride_in_bytes()), CV_16UC1,
+            millimetres.data, millimetres.cols, millimetres.rows,
+            millimetres.step, CV_16UC1,
             "16UC1", aligned ? color_frame_id() : depth_frame_id(), stamp,
             image_publisher, info_publisher, calibration, rectify, true);
     }

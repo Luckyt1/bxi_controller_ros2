@@ -76,6 +76,7 @@ const std::map<std::string, rclcpp::ParameterValue> &config_defaults()
         { "threshold_filter.enable", rclcpp::ParameterValue(false) },
         { "threshold_filter.min_distance", rclcpp::ParameterValue(-1.0) },
         { "threshold_filter.max_distance", rclcpp::ParameterValue(-1.0) },
+        { "realsense.preserve_device_settings", rclcpp::ParameterValue(false) },
         { "orbbec.enable_sdk_filters", rclcpp::ParameterValue(true) },
         { "orbbec.fallback_hfov", rclcpp::ParameterValue(90.0) },
         { "orbbec.fallback_vfov", rclcpp::ParameterValue(65.0) },
@@ -334,6 +335,8 @@ CameraConfig CameraManager::read_config(const std::string &logical_name,
     config.threshold_enabled = boolean(value("threshold_filter.enable"));
     config.threshold_min_distance = number(value("threshold_filter.min_distance"));
     config.threshold_max_distance = number(value("threshold_filter.max_distance"));
+    config.realsense_preserve_device_settings =
+        boolean(value("realsense.preserve_device_settings"));
     config.orbbec_enable_sdk_filters =
         boolean(value("orbbec.enable_sdk_filters"));
     config.orbbec_fallback_hfov = number(value("orbbec.fallback_hfov"));

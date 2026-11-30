@@ -76,6 +76,7 @@ ARGUMENTS = {
     "threshold_filter.enable": bool,
     "threshold_filter.min_distance": float,
     "threshold_filter.max_distance": float,
+    "realsense.preserve_device_settings": bool,
     "orbbec.enable_sdk_filters": bool,
     "orbbec.fallback_hfov": float,
     "orbbec.fallback_vfov": float,

@@ -105,12 +105,23 @@ def generate_launch_description():
         declare_hardware_launch_arguments()
         + [
             DeclareLaunchArgument(
+                "camera_config",
+                default_value=os.path.join(
+                    get_package_share_path("bxi_example_py_elf3"),
+                    "config/depth_camera_lite.yaml",
+                ),
+                description="Depth camera configuration for the visual walking policy",
+            ),
+            DeclareLaunchArgument(
                 "imu_runtime_timeout_sec",
                 default_value="0.1",
                 description="Seconds without IMU data before locked protection",
             ),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(cameras_launch),
+                launch_arguments={
+                    "config_file": LaunchConfiguration("camera_config"),
+                }.items(),
             ),
             OpaqueFunction(
                 function=lambda context: [hardware_node_from_context(context)]

@@ -259,6 +259,18 @@ temporal、hole filling、second hole filling 和 threshold 的实际使用参�
 会动态枚举并 debug 记录 SDK 返回的 filter/options schema，便于后续把特定设备选项提升
 为稳定 ROS 参数。
 
+RealSense 默认仍会设置 emitter、最大激光功率和 High Accuracy preset。
+需要沿用设备现有配置时，设置 `realsense.preserve_device_settings:=true`：此时不写
+emitter、laser、preset、曝光、增益或 ROI，仅在深度传感器支持时将
+`FRAMES_QUEUE_SIZE` 设为 1。该开关默认关闭，也支持
+`cameras.<camera_name>.realsense.preserve_device_settings` 单相机覆盖；SDK 后处理
+滤波开关仍分别生效，保留设备配置不会自动关闭滤波。
+
+RealSense 普通深度、对齐深度和 RGBD 内的深度均根据每帧 `get_units()` 归一为
+`16UC1` 毫米值：1 mm/unit 使用直接复制路径，其余尺度使用 float32 乘法、半值取偶
+舍入并饱和至 `[0, 65535]`。无效或非正尺度拒绝发布，零深度仍为零。转换只用于 ROS
+图像，SDK 帧保持原单位供对齐、滤波和点云计算使用，不会二次缩放点云。
+
 ## 深度对齐到彩色图
 
 设置与 `realsense-ros` 同名的 `align_depth.enable` 后，会额外发布一张投影到彩色

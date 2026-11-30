@@ -1,0 +1,98 @@
+schema: 1
+id: com.bxi.normal_depth
+name: 视觉行走
+version: 1.0.0
+api: ">=4,<5"
+enable: true
+entrypoint: plugin:create_mod
+visibility: public
+requires:
+  - id: com.bxi.basic_actions
+    version: ">=1,<2"
+conflicts: []
+python_exports: []
+runtime_requirements:
+  python:
+    - import: numpy
+    - import: cv2
+    - import: scipy
+  ros:
+    - package: rclpy
+    - package: sensor_msgs
+  system: []
+
+events:
+  activate:
+    slot: btn_10
+    value: 7
+
+speed_profiles:
+  normal_depth:
+    vx_scale: 0.8
+    vx_min: 0.0
+    vx_max: 0.8
+    vy_scale: 0.5
+    vy_min: -0.5
+    vy_max: 0.5
+    yaw_scale: 1.57
+    yaw_min: -1.57
+    yaw_max: 1.57
+
+states:
+  normal_depth:
+    manifest:
+      label: 视觉行走
+      priority: 865
+      group: Advanced
+      icon: visibility
+    inference_hz: 50.0
+    speed_profile: normal_depth
+    params:
+      model: 3624_final
+      camera_name: body_depth_camera
+      hardware_camera_name: head_depth_camera
+      depth_timeout_s: 0.5
+      uint16_scale: 0.001
+  depth_hold:
+    manifest:
+      label: 视觉行走失联驻足
+      priority: 864
+      group: Safety
+      icon: pause_circle
+    inference_hz: 50.0
+
+routes:
+  - from: com.bxi.basic_actions/normal
+    event: activate
+    to: normal_depth
+    transition: instant
+  - from: normal_depth
+    event: activate
+    to: com.bxi.basic_actions/normal
+    transition: instant
+  - from: normal_depth
+    event: com.bxi.basic_actions/normal
+    to: com.bxi.basic_actions/normal
+    transition: instant
+  - from: normal_depth
+    event: com.bxi.basic_actions/zero_torque
+    to: com.bxi.basic_actions/zero_torque
+  - from: normal_depth
+    event: com.bxi.basic_actions/pd_brake
+    to: com.bxi.basic_actions/pd_brake
+    transition: first_frame_switch
+  - from: depth_hold
+    event: activate
+    to: normal_depth
+    transition: instant
+  - from: depth_hold
+    event: com.bxi.basic_actions/normal
+    to: com.bxi.basic_actions/normal
+    transition: instant
+  - from: depth_hold
+    event: com.bxi.basic_actions/zero_torque
+    to: com.bxi.basic_actions/zero_torque
+  - from: depth_hold
+    event: com.bxi.basic_actions/pd_brake
+    to: com.bxi.basic_actions/pd_brake
+    transition: first_frame_switch

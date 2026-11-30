@@ -96,6 +96,7 @@ struct CameraConfig {
     bool threshold_enabled{ false };
     double threshold_min_distance{ -1.0 };
     double threshold_max_distance{ -1.0 };
+    bool realsense_preserve_device_settings{ false };
     bool orbbec_enable_sdk_filters{ true };
     double orbbec_fallback_hfov{ 90.0 };
     double orbbec_fallback_vfov{ 65.0 };

@@ -34,6 +34,10 @@ ROS2 硬件结构：![ROS2 structure hardware](docs/ROS2_structure_hardware.png)
 1. `src/bxi_example_py_elf3`：Elf3 学习控制策略示例。
 2. `remote_controller`：读取手柄或键盘输入并发布控制命令，可用于机器人硬件和仿真环境。
 
+内置 [视觉行走 Mod](src/bxi_example_py_elf3/mods/com.bxi.normal_depth/README.md)
+默认使用从 `bxi_elf3_ws_lite` 移植的 `3624_final.onnx`。进入普通行走后按 RT+X（键盘 `0`）
+切换，输入为腰部深度相机；相机配置、失联停步及离线测试见 Mod 说明。
+
 ## 描述文件（URDF）
 
 1. `elf3_dof29`：Elf3，29 自由度。

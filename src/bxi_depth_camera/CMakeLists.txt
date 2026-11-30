@@ -223,7 +223,11 @@ install(
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_common test/test_common.cpp)
+  ament_add_gtest(test_common
+    test/test_common.cpp
+    test/test_depth_scaling.cpp
+    test/test_manager_config.cpp
+  )
   if(TARGET test_common)
     target_link_libraries(test_common bxi_depth_camera_core)
   endif()

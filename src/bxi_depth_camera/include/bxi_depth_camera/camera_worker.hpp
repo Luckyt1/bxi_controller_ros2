@@ -28,6 +28,10 @@
 namespace bxi_depth_camera
 {
 
+// Returns a view for millimetre input, otherwise owns converted pixels. The
+// caller must keep the SDK frame alive while using a returned view.
+cv::Mat depth_millimetres(const cv::Mat &raw, double scale_m);
+
 class CameraWorker : public CameraDevice {
 public:
     CameraWorker(rclcpp::Node &node, DeviceDescriptor descriptor,

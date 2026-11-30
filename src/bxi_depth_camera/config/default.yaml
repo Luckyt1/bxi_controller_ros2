@@ -91,6 +91,8 @@
     threshold_filter.min_distance: -1.0
     threshold_filter.max_distance: -1.0
 
+    # true 保留设备的 emitter/laser/preset/exposure/ROI，仅把深度帧队列设为 1。
+    realsense.preserve_device_settings: false
     orbbec.enable_sdk_filters: true
     orbbec.fallback_hfov: 90.0
     orbbec.fallback_vfov: 65.0

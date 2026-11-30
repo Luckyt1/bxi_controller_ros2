@@ -492,6 +492,44 @@ sensor_msgs::msg::CameraInfo CameraWorker::make_camera_info(
     return info;
 }
 
+cv::Mat depth_millimetres(const cv::Mat &raw, double scale_m)
+{
+    if (!std::isfinite(scale_m) || scale_m <= 0.0) {
+        throw std::invalid_argument("invalid RealSense depth scale");
+    }
+    if (raw.empty() || raw.type() != CV_16UC1 || raw.dims != 2) {
+        throw std::invalid_argument("depth must be a nonempty 16UC1 image");
+    }
+    if (std::abs(scale_m - 0.001) < 1e-9) {
+        return raw;
+    }
+
+    cv::Mat output(raw.rows, raw.cols, CV_16UC1);
+    const float scale_mm = static_cast<float>(scale_m * 1000.0);
+    for (int row = 0; row < raw.rows; ++row) {
+        const auto *source = raw.ptr<std::uint16_t>(row);
+        auto *target = output.ptr<std::uint16_t>(row);
+        for (int col = 0; col < raw.cols; ++col) {
+            if (source[col] == 0) {
+                target[col] = 0;
+                continue;
+            }
+            // Match the source policy's float32 multiplication and np.rint:
+            // half values round to even, not std::round's away-from-zero.
+            const float value = static_cast<float>(source[col]) * scale_mm;
+            if (value >= 65535.0F) {
+                target[col] = 65535;
+                continue;
+            }
+            const auto lower = static_cast<std::uint16_t>(value);
+            const float fraction = value - static_cast<float>(lower);
+            target[col] = lower +
+                (fraction > 0.5F || (fraction == 0.5F && (lower & 1U)));
+        }
+    }
+    return output;
+}
+
 sensor_msgs::msg::Image CameraWorker::make_image(
     const void *data, int width, int height, std::size_t source_step,
     int cv_type, const std::string &encoding, const std::string &frame_id,
